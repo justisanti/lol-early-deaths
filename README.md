@@ -108,21 +108,13 @@ Unique positions:
 
 ### Univariate Data: Distribution of Early Deaths
 
-{% for graph in site.static_files %}
-{% if graph.path contains '/assets/Distribution_of_PlayerD' and graph.extname == '.html' %}
-<iframe src="{{ graph.path | relative_url }}" width="100%" height="550" style="border: 0;" loading="lazy" title="Distribution_of_PlayerD"></iframe>
-{% endif %}
-{% endfor %}
+<iframe src="assets/Distribution_of_PlayerDeaths.html" width="100%" height="550" style="border: 0;" loading="lazy" title="Distribution_of_PlayerD"></iframe>
 
 Here we see that the distribution of early deaths is strongly right-skewed, with 65.6% of player observations recording zero deaths and 26.7% recording exactly one death within the first 10 minutes. Only 7.8% record two or more deaths, and approximately 1.2% record three or more. This indicates that multiple early deaths are relatively uncommon in the observed professional matches. Given the low frequency of higher death counts, we group observations into zero, one, and two or more deaths in our subsequent exploratory analyses.
 
 ### Univariate Data: Distribution of Gold Differences at 20 Minutes
 
-{% for graph in site.static_files %}
-{% if graph.path contains '/assets/Distribution_of_GoldDiff' and graph.extname == '.html' %}
-<iframe src="{{ graph.path | relative_url }}" width="100%" height="550" style="border: 0;" loading="lazy" title="Distribution_of_GoldDiff"></iframe>
-{% endif %}
-{% endfor %}
+<iframe src="assets/Distribution_of_GoldDiff.html" width="100%" height="550" style="border: 0;" loading="lazy" title="Distribution_of_GoldDiff"></iframe>
 
 <pre>mean                           0.00
 median                         0.00
@@ -142,11 +134,7 @@ This variability motivates our investigation into whether early deaths help expl
 
 ### Bivariate Analysis: Gold Difference by Position and Early Deaths
 
-{% for graph in site.static_files %}
-{% if graph.path contains '/assets/GoldDiff_by_POS' and graph.extname == '.html' %}
-<iframe src="{{ graph.path | relative_url }}" width="100%" height="630" style="border: 0;" loading="lazy" title="GoldDiff_by_POS"></iframe>
-{% endif %}
-{% endfor %}
+<iframe src="assets/GoldDiff_by_POS&amp;DEATH.html" width="100%" height="630" style="border: 0;" loading="lazy" title="GoldDiff_by_POS"></iframe>
 
 **The horizontal dashed line at zero represents equal gold between a player and their opposing counterpart.** We constructed a grouped box plot to examine the relationship between early deaths and gold difference at 20 minutes across all five player positions. Observations were grouped into zero, one, and two or more early deaths due to the low frequency of higher death counts. Across all five positions, the median gold difference decreases as the number of early deaths increases. Among players with two or more early deaths, the median gold difference ranges from approximately −470 gold for Support to −1,346 gold for ADC. Support also exhibits a narrower interquartile range, indicating less variability in gold differences compared to other positions.
 
@@ -273,11 +261,7 @@ gamelength            0
 towers                0
 dtype: int64</pre>
 
-{% for graph in site.static_files %}
-{% if graph.path contains '/assets/PermutationTest_Match' and graph.extname == '.html' %}
-<iframe src="{{ graph.path | relative_url }}" width="100%" height="580" style="border: 0;" loading="lazy" title="PermutationTest_Match"></iframe>
-{% endif %}
-{% endfor %}
+<iframe src="assets/PermutationTest_MatchDuration.html" width="100%" height="580" style="border: 0;" loading="lazy" title="PermutationTest_Match"></iframe>
 
 Matches with recorded early-game statistics were on average **46.19 seconds longer** than matches missing them. None of the 10,000 permutations produced a difference that large (two-sided p ≈ 0.0001), so we **reject H₀**: the missingness of `deathsat10` depends on match duration.
 
@@ -291,11 +275,7 @@ The difference is small (under a minute in games of roughly 30 minutes). Since m
 <pre>Observed difference: -0.0020722096714278493
 P-value: 0.9816018398160185</pre>
 
-{% for graph in site.static_files %}
-{% if graph.path contains '/assets/PermTest_TowersDestro' and graph.extname == '.html' %}
-<iframe src="{{ graph.path | relative_url }}" width="100%" height="580" style="border: 0;" loading="lazy" title="PermTest_TowersDestro"></iframe>
-{% endif %}
-{% endfor %}
+<iframe src="assets/PermTest_TowersDestroyed.html" width="100%" height="580" style="border: 0;" loading="lazy" title="PermTest_TowersDestro"></iframe>
 
 The observed difference in the mean number of towers destroyed by the Blue team between matches with recorded and missing `deathsat10` values is approximately −0.0021 towers. With a two-sided p-value of 0.9816, which exceeds our significance level of 0.05, we fail to reject the null hypothesis.
 
@@ -328,11 +308,7 @@ Reject the null hypothesis.
 There is evidence of a negative association between early deaths
 and gold difference at 20 minutes.</pre>
 
-{% for graph in site.static_files %}
-{% if graph.path contains '/assets/BetweenEarlyDeathsand' and graph.extname == '.html' %}
-<iframe src="{{ graph.path | relative_url }}" width="100%" height="580" style="border: 0;" loading="lazy" title="BetweenEarlyDeathsand"></iframe>
-{% endif %}
-{% endfor %}
+<iframe src="assets/BetweenEarlyDeathsandGoldDiff.html" width="100%" height="580" style="border: 0;" loading="lazy" title="BetweenEarlyDeathsand"></iframe>
 
 **Results and Interpretation**
 
@@ -414,11 +390,7 @@ The baseline&#x27;s test RMSE is 32.3% lower than predicting the mean.</pre>
 | **5** | quantitative__golddiffat10 |            1.75 |
 | **6** |   quantitative__csdiffat10 |           11.09 |
 
-{% for graph in site.static_files %}
-{% if graph.path contains '/assets/BaselineModel' and graph.extname == '.html' %}
-<iframe src="{{ graph.path | relative_url }}" width="100%" height="620" style="border: 0;" loading="lazy" title="BaselineModel"></iframe>
-{% endif %}
-{% endfor %}
+<iframe src="assets/BaselineModel.html" width="100%" height="620" style="border: 0;" loading="lazy" title="BaselineModel"></iframe>
 
 The scatter plot compares predicted and actual gold differences for a random sample of 5,000 test observations. The dashed gold line represents perfect predictions, where predicted and actual values are equal. Points above the line represent underpredictions, while points below the line represent overpredictions. Although the observations generally follow the diagonal trend, their dispersion indicates that substantial prediction errors remain.
 
@@ -500,11 +472,7 @@ Best settings: {&#x27;model__learning_rate&#x27;: 0.05, &#x27;model__max_leaf_no
 |            **Baseline Linear Regression** |     1003.96 |        981.78 |       746.04 |         0.54 |
 | **HistGradientBoostingRegressor (final)** |      958.60 |        933.74 |       709.51 |         0.59 |
 
-{% for graph in site.static_files %}
-{% if graph.path contains '/assets/TestRMSE' and graph.extname == '.html' %}
-<iframe src="{{ graph.path | relative_url }}" width="100%" height="580" style="border: 0;" loading="lazy" title="TestRMSE"></iframe>
-{% endif %}
-{% endfor %}
+<iframe src="assets/TestRSME.html" width="100%" height="580" style="border: 0;" loading="lazy" title="TestRMSE"></iframe>
 
 **Final Model.** Our final model is a **Histogram Gradient Boosting Regressor** with `learning_rate` of 0.05, `max_leaf_nodes` of 15, and `min_samples_leaf` of 50, using 300 boosting iterations. It achieved the lowest cross-validated RMSE in a grid search with three folds grouped by `gameid` and was subsequently refitted on the entire training dataset.
 
@@ -569,11 +537,7 @@ R² accounts for the variability of the response variable within each group, all
 |      **ADC** |          4238 |  1121.67 |  870.89 |    0.59 |                        1760.95 |
 |  **Support** |          4238 |   546.02 |  419.37 |    0.65 |                         916.37 |
 
-{% for graph in site.static_files %}
-{% if graph.path contains '/assets/FinalModel' and graph.extname == '.html' %}
-<iframe src="{{ graph.path | relative_url }}" width="100%" height="530" style="border: 0;" loading="lazy" title="FinalModel"></iframe>
-{% endif %}
-{% endfor %}
+<iframe src="assets/FinalModel.html" width="100%" height="530" style="border: 0;" loading="lazy" title="FinalModel"></iframe>
 
 ### Permutation Test
 
@@ -595,11 +559,7 @@ Observed R² gap: 0.0507
 P-value: 0.0289
 Reject the null hypothesis.</pre>
 
-{% for graph in site.static_files %}
-{% if graph.path contains '/assets/FairnessPermutation' and graph.extname == '.html' %}
-<iframe src="{{ graph.path | relative_url }}" width="100%" height="580" style="border: 0;" loading="lazy" title="FairnessPermutation"></iframe>
-{% endif %}
-{% endfor %}
+<iframe src="assets/FairnessPermuation.html" width="100%" height="580" style="border: 0;" loading="lazy" title="FairnessPermutation"></iframe>
 
 ### Interpreting the Fairness Results
 
