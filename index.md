@@ -1,12 +1,29 @@
 ---
 layout: default
+permalink: /
 ---
 
-# &#x20;The Economic Cost of Early Deaths in League of Legends
+<style>
+/* Preserve Architect; adjust only the report presentation. */
+#content-wrapper .inner { width: 92%; max-width: 1100px; }
+aside#sidebar { display: none; }
+#main-content { float: none; width: 100%; min-width: 0; font-size: 16px; line-height: 1.7; overflow-wrap: break-word; }
+#main-content h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.3; }
+#main-content h2 { font-size: 30px; margin-top: 48px; padding-bottom: 8px; border-bottom: 2px solid #C89B3C; }
+#main-content h3 { font-size: 23px; margin-top: 30px; }
+#main-content h4 { font-size: 19px; }
+#main-content h1:before, #main-content h2:before, #main-content h3:before, #main-content h4:before { margin-left: 0; }
+#main-content iframe { display: block; width: 100%; max-width: 100%; border: 0; margin: 20px 0 28px; background: white; }
+#main-content table { display: block; width: 100%; overflow-x: auto; font-size: 13px; margin: 20px 0; }
+#main-content th, #main-content td { padding: 8px 10px; }
+#main-content th { background: #edf3f8; }
+#main-content p, #main-content li { line-height: 1.7; }
+@media (max-width: 600px) { #main-content { font-size: 15px; } #main-content h2 { font-size: 25px; } #main-content h3 { font-size: 20px; } }
+</style>
 
-**Name(s)**: Justin Santiago and Lana Pham-Nguyen
+# The Economic Cost of Early Deaths in League of Legends
 
-**Website Link**: ([https://justisanti.github.io/lol-early-deaths/](https://justisanti.github.io/lol-early-deaths/))
+By Justin Santiago and Lana Pham-Nguyen
 
 ## Introduction
 
@@ -22,7 +39,7 @@ Why should anyone care about an early death? For players and coaches, understand
 
 We investigate this with two complementary analyses:
 
-1. **Statistical investigation:** is there a negative linear association between `deathsat10` and `golddiffat20`, and does that association differ significantly across the five positions (an interaction between early deaths and position)?
+1. **Statistical investigation:** is there a negative linear association between `deathsat10` and `golddiffat20`, and does exploratory analysis suggest that the association differs across the five positions?
 2. **Predictive investigation:** can early-game performance (deaths, gold, CS, and XP differences at 10 minutes) and position predict `golddiffat20`, and does the model perform equally well across positions? We expect `golddiffat10` to carry most of the predictive information, with deaths and position adding some on top.
 
 ### Introduction of Columns
@@ -53,17 +70,6 @@ And the following columns are used for book-keeping:
 
 Throughout our analysis, gold difference refers to a player's accumulated gold relative to their opposing counterpart, rather than their total gold. A negative value indicates an economic disadvantage, a positive value indicates an economic advantage, and zero indicates that both players have accumulated the same amount of gold.
 
-|         |            **gameid** | **datacompleteness** | **url** | **league** | **...** | **deathsat25** | **opp_killsat25** | **opp_assistsat25** | **opp_deathsat25** |
-| ------: | --------------------: | -------------------: | ------: | ---------: | ------: | -------------: | ----------------: | ------------------: | -----------------: |
-|   **0** | ESPORTSTMNT01_2690210 |             complete |     NaN |       LCKC |     ... |            1.0 |               0.0 |                 2.0 |                0.0 |
-|   **1** | ESPORTSTMNT01_2690210 |             complete |     NaN |       LCKC |     ... |            2.0 |               1.0 |                 5.0 |                1.0 |
-|   **2** | ESPORTSTMNT01_2690210 |             complete |     NaN |       LCKC |     ... |            0.0 |               3.0 |                 4.0 |                3.0 |
-| **...** |                   ... |                  ... |     ... |        ... |     ... |            ... |               ... |                 ... |                ... |
-|   **7** | ESPORTSTMNT01_2690210 |             complete |     NaN |       LCKC |     ... |            3.0 |               1.0 |                 3.0 |                0.0 |
-|   **8** | ESPORTSTMNT01_2690210 |             complete |     NaN |       LCKC |     ... |            0.0 |               2.0 |                 1.0 |                2.0 |
-|   **9** | ESPORTSTMNT01_2690210 |             complete |     NaN |       LCKC |     ... |            2.0 |               1.0 |                 3.0 |                2.0 |
-
-10 rows × 165 columns
 
 ## Data Cleaning and Exploratory Data Analysis
 
@@ -81,21 +87,6 @@ The resulting cleaned dataset contains **105,950 individual player observations 
 
 This cleaned DataFrame serves as the foundation for our exploratory analysis, hypothesis tests, and predictive models. Later sections may use modified copies to incorporate additional features relevant to their objectives.
 
-<pre>Original dataset shape: (150228, 11)
-Cleaned dataset shape: (105950, 11)
-
-Position counts:
-position
-Top        21190
-Jungle     21190
-Mid        21190
-ADC        21190
-Support    21190
-Name: count, dtype: int64
-
-Unique positions:
-[&#x27;Top&#x27; &#x27;Jungle&#x27; &#x27;Mid&#x27; &#x27;ADC&#x27; &#x27;Support&#x27;]</pre>
-
 |       |            **gameid** | **participantid** | **side** | **deathsat10** | **...** | **xpdiffat10** | **csdiffat20** | **golddiffat20** | **xpdiffat20** |
 | ----: | --------------------: | ----------------: | -------: | -------------: | ------: | -------------: | -------------: | ---------------: | -------------: |
 | **0** | ESPORTSTMNT01_2690210 |                 1 |     Blue |            0.0 |     ... |          -44.0 |            1.0 |            168.0 |         -347.0 |
@@ -104,29 +95,16 @@ Unique positions:
 | **3** | ESPORTSTMNT01_2690210 |                 4 |     Blue |            0.0 |     ... |          265.0 |          -70.0 |          -1210.0 |        -2345.0 |
 | **4** | ESPORTSTMNT01_2690210 |                 5 |     Blue |            0.0 |     ... |         -587.0 |            8.0 |            414.0 |         -903.0 |
 
-5 rows × 11 columns
 
 ### Univariate Data: Distribution of Early Deaths
 
-<iframe src="assets/Distribution_of_PlayerDeaths.html" width="100%" height="550" style="border: 0;" loading="lazy" title="Distribution_of_PlayerD"></iframe>
+<iframe src="assets/Distribution_of_PlayerDeaths.html" width="100%" height="560" loading="lazy" title="Distribution of early deaths"></iframe>
 
 Here we see that the distribution of early deaths is strongly right-skewed, with 65.6% of player observations recording zero deaths and 26.7% recording exactly one death within the first 10 minutes. Only 7.8% record two or more deaths, and approximately 1.2% record three or more. This indicates that multiple early deaths are relatively uncommon in the observed professional matches. Given the low frequency of higher death counts, we group observations into zero, one, and two or more deaths in our subsequent exploratory analyses.
 
 ### Univariate Data: Distribution of Gold Differences at 20 Minutes
 
-<iframe src="assets/Distribution_of_GoldDiff.html" width="100%" height="550" style="border: 0;" loading="lazy" title="Distribution_of_GoldDiff"></iframe>
-
-<pre>mean                           0.00
-median                         0.00
-std                         1462.77
-skew                           0.00
-1st percentile             -3729.02
-99th percentile             3729.02
-min                        -9835.00
-max                         9835.00
-share ahead (&gt; 0)              0.50
-share behind (&lt; 0)             0.50
-share with |diff| &gt; 3000       0.05</pre>
+<iframe src="assets/Distribution_of_GoldDiff.html" width="100%" height="560" loading="lazy" title="Distribution of gold difference"></iframe>
 
 Here we see the distribution of gold differences at 20 minutes is symmetric and centered at zero, with both a mean and median of zero. This symmetry follows from how gold difference is calculated: one player's gold advantage is exactly their opposing counterpart's gold disadvantage. Despite being centered at zero, the distribution exhibits substantial variability, with a standard deviation of approximately 1,463 gold. The middle 98% of observations fall between approximately −3,729 and 3,729 gold, while about 5% have an absolute gold difference exceeding 3,000. The most extreme gold difference is 9,835.
 
@@ -134,11 +112,11 @@ This variability motivates our investigation into whether early deaths help expl
 
 ### Bivariate Analysis: Gold Difference by Position and Early Deaths
 
-<iframe src="assets/GoldDiff_by_POS&amp;DEATH.html" width="100%" height="630" style="border: 0;" loading="lazy" title="GoldDiff_by_POS"></iframe>
+<iframe src="assets/GoldDiff_by_POS%26DEATH.html" width="100%" height="690" loading="lazy" title="Gold difference by position and early deaths"></iframe>
 
 **The horizontal dashed line at zero represents equal gold between a player and their opposing counterpart.** We constructed a grouped box plot to examine the relationship between early deaths and gold difference at 20 minutes across all five player positions. Observations were grouped into zero, one, and two or more early deaths due to the low frequency of higher death counts. Across all five positions, the median gold difference decreases as the number of early deaths increases. Among players with two or more early deaths, the median gold difference ranges from approximately −470 gold for Support to −1,346 gold for ADC. Support also exhibits a narrower interquartile range, indicating less variability in gold differences compared to other positions.
 
-These patterns suggest that early deaths are negatively associated with subsequent gold differences and that the strength of this relationship may vary by position. This motivates our hypothesis tests in Step 4, where we formally investigate both relationships.
+These patterns suggest that early deaths are negatively associated with subsequent gold differences and that the strength of this relationship may vary by position. This motivates our hypothesis test, where we formally investigate the overall association.
 
 ### Interesting Aggregates
 
@@ -161,9 +139,7 @@ Across all five positions, players with no early deaths are ahead in gold on ave
 
 ### 1. NMAR Analysis
 
-We want to know whether any missing values could depend on the (unobserved) value itself, which is what makes data *Not Missing At Random (NMAR)*. We start by measuring how much is missing in the six variables most relevant to our questions: `deathsat10`, `golddiffat20`, `position`, `golddiffat10`, `csdiffat10`, and `xpdiffat10`. We prioritize `deathsat10` and `golddiffat20`. The table uses **player rows only** (team summary rows excluded).
-
-<pre>Player rows in raw data: 125,190</pre>
+We want to know whether any missing values could depend on the (unobserved) value itself, which is what makes data *Not Missing At Random (NMAR)*. We start by measuring how much is missing in the six variables most relevant to our questions: `deathsat10`, `golddiffat20`, `position`, `golddiffat10`, `csdiffat10`, and `xpdiffat10`. We prioritize `deathsat10` and `golddiffat20`. The table uses **player rows only** (team summary rows excluded), totaling 125,190 rows.
 
 |                  | **n_missing** | **pct_missing** |
 | ---------------: | ------------: | --------------: |
@@ -173,51 +149,6 @@ We want to know whether any missing values could depend on the (unobserved) valu
 | **golddiffat10** |         18880 |           15.08 |
 |   **csdiffat10** |         18880 |           15.08 |
 |   **xpdiffat10** |         18880 |           15.08 |
-
-<pre>Player rows missing ANY 10-min stat: 18,880
-Player rows missing ALL 10-min stats: 18,880
-
-Rows with deathsat10 recorded but golddiffat20 missing: 360 (36 matches)
-Game length (seconds) of those matches:
-count      36.0
-mean     1078.2
-std        60.1
-min       933.0
-25%      1044.2
-50%      1109.5
-75%      1116.2
-max      1138.0
-
-Game length (seconds) of all other matches, for comparison:
-count    10595.0
-mean      1905.0
-std        337.0
-min       1141.0
-25%       1663.5
-50%       1866.0
-75%       2106.0
-max       3577.0</pre>
-
-<pre>deathsat10 missing vs. datacompleteness (one row per match):
-deathsat10_missing  False  True    All
-datacompleteness                      
-complete            10631     0  10631
-partial                 0  1888   1888
-All                 10631  1888  12519
-
-Share of matches missing deathsat10, by league (top 10):
-        n_matches  share_missing
-league                          
-ASCI           74           1.00
-DCup           75           1.00
-LPL           786           1.00
-LDL           939           1.00
-WLDs          155           0.09
-CT             26           0.00
-PGC           563           0.00
-LLA           187           0.00
-LMF           320           0.00
-CBLOLA        216           0.00</pre>
 
 **Our assessment: we see no evidence that the six columns above are NMAR.** Their missingness is well explained by things we can observe. (We did not assess the other columns in the raw data.)
 
@@ -252,16 +183,7 @@ Missingness occurs at the match level, meaning that either all rows within a mat
 
 Dependency on Game Length
 
-<pre>Observed difference: 46.18790450736492
-P-value: 9.999000099990002e-05
-Number of matches: 12519
-Unique match IDs: True
-Missing values: deathsat10_missing    0
-gamelength            0
-towers                0
-dtype: int64</pre>
-
-<iframe src="assets/PermutationTest_MatchDuration.html" width="100%" height="580" style="border: 0;" loading="lazy" title="PermutationTest_Match"></iframe>
+<iframe src="assets/PermutationTest_MatchDuration.html" width="100%" height="600" loading="lazy" title="Match duration permutation test"></iframe>
 
 Matches with recorded early-game statistics were on average **46.19 seconds longer** than matches missing them. None of the 10,000 permutations produced a difference that large (two-sided p ≈ 0.0001), so we **reject H₀**: the missingness of `deathsat10` depends on match duration.
 
@@ -272,10 +194,7 @@ The difference is small (under a minute in games of roughly 30 minutes). Since m
 - **H₀:** the missingness of `deathsat10` is independent of the number of towers the Blue team destroyed.
 - **H₁:** the missingness of `deathsat10` depends on the number of towers destroyed.
 
-<pre>Observed difference: -0.0020722096714278493
-P-value: 0.9816018398160185</pre>
-
-<iframe src="assets/PermTest_TowersDestroyed.html" width="100%" height="580" style="border: 0;" loading="lazy" title="PermTest_TowersDestro"></iframe>
+<iframe src="assets/PermTest_TowersDestroyed.html" width="100%" height="600" loading="lazy" title="Towers destroyed permutation test"></iframe>
 
 The observed difference in the mean number of towers destroyed by the Blue team between matches with recorded and missing `deathsat10` values is approximately −0.0021 towers. With a two-sided p-value of 0.9816, which exceeds our significance level of 0.05, we fail to reject the null hypothesis.
 
@@ -295,20 +214,7 @@ We investigate whether players who experience more deaths within the first 10 mi
 
 We selected simple linear regression because both variables are quantitative, and the regression slope allows us to estimate the direction and magnitude of their linear association. We use game-clustered standard errors because players within the same match are not independent. Their performances influence one another, and opposing players have related gold differences. Clustering by `gameid` accounts for within-match dependence when estimating statistical uncertainty.
 
-<pre>Slope: -521.55
-Clustered standard error: 7.21
-Test statistic: -72.37
-Degrees of freedom: 10594
-R-squared: 0.0589
-95% CI: [-535.6782265971586, -507.4258875189529]
-One-sided p-value: &lt; 1e-300
-Log p-value: -inf
-
-Reject the null hypothesis.
-There is evidence of a negative association between early deaths
-and gold difference at 20 minutes.</pre>
-
-<iframe src="assets/BetweenEarlyDeathsandGoldDiff.html" width="100%" height="580" style="border: 0;" loading="lazy" title="BetweenEarlyDeathsand"></iframe>
+<iframe src="assets/BetweenEarlyDeathsandGoldDiff.html" width="100%" height="620" loading="lazy" title="Early deaths and gold difference regression"></iframe>
 
 **Results and Interpretation**
 
@@ -330,13 +236,6 @@ This is a **regression problem** because our response variable, `golddiffat20`, 
 | **3** |   xpdiffat10 | Quantitative |          Experience difference at 10 minutes |
 | **4** |     position |      Nominal |              Player's assigned gameplay role |
 
-|       | **deathsat10** | **golddiffat10** | **csdiffat10** | **xpdiffat10** | **position** | **golddiffat20** |
-| ----: | -------------: | ---------------: | -------------: | -------------: | -----------: | ---------------: |
-| **0** |            0.0 |             52.0 |            8.0 |          -44.0 |          Top |            168.0 |
-| **1** |            0.0 |            485.0 |           -5.0 |          432.0 |       Jungle |            146.0 |
-| **2** |            0.0 |            162.0 |            0.0 |           71.0 |          Mid |           -462.0 |
-| **3** |            0.0 |            296.0 |          -12.0 |          265.0 |          ADC |          -1210.0 |
-| **4** |            0.0 |            528.0 |            1.0 |         -587.0 |      Support |            414.0 |
 
 ### Time of Prediction
 
@@ -367,19 +266,6 @@ Because players within the same match are not independent, randomly splitting in
 
 We also use three-fold grouped cross-validation on the training set to estimate generalization performance and establish a consistent evaluation framework for our final model.
 
-<pre>Train: 84,760 players from 8,476 matches
-Test:  21,190 players from 2,119 matches
-
-Baseline linear regression
-  Train RMSE: 1003.9   Train R^2: 0.5308
-  Test  RMSE: 981.8   Test  R^2: 0.5422   Test MAE: 746.0
-Predict-the-mean reference
-  Test  RMSE: 1451.1   Test  R^2: 0.0000
-
-The baseline&#x27;s test RMSE is 32.3% lower than predicting the mean.</pre>
-
-<pre>Intercept (a Top player with all quantitative features at 0): 4.1</pre>
-
 |       |                **feature** | **coefficient** |
 | ----: | -------------------------: | --------------: |
 | **0** |  position__position_Jungle |            0.17 |
@@ -390,7 +276,7 @@ The baseline&#x27;s test RMSE is 32.3% lower than predicting the mean.</pre>
 | **5** | quantitative__golddiffat10 |            1.75 |
 | **6** |   quantitative__csdiffat10 |           11.09 |
 
-<iframe src="assets/BaselineModel.html" width="100%" height="620" style="border: 0;" loading="lazy" title="BaselineModel"></iframe>
+<iframe src="assets/BaselineModel.html" width="100%" height="690" loading="lazy" title="Baseline predicted versus actual gold difference"></iframe>
 
 The scatter plot compares predicted and actual gold differences for a random sample of 5,000 test observations. The dashed gold line represents perfect predictions, where predicted and actual values are equal. Points above the line represent underpredictions, while points below the line represent overpredictions. Although the observations generally follow the diagonal trend, their dispersion indicates that substantial prediction errors remain.
 
@@ -454,9 +340,6 @@ Before the grid search, we add one feature group at a time to a simple Ridge mod
 |           **+ fight features** |     1003.89 |
 |           **all new features** |      964.29 |
 
-<pre>Final model: HistGradientBoostingRegressor (final)
-Best settings: {&#x27;model__learning_rate&#x27;: 0.05, &#x27;model__max_leaf_nodes&#x27;: 15, &#x27;model__min_samples_leaf&#x27;: 50}</pre>
-
 |                                   | **best CV RMSE** |
 | --------------------------------: | ---------------: |
 |                     **algorithm** |                  |
@@ -464,34 +347,19 @@ Best settings: {&#x27;model__learning_rate&#x27;: 0.05, &#x27;model__max_leaf_no
 |                         **Ridge** |           964.29 |
 |         **RandomForestRegressor** |           967.00 |
 
-<pre>Test RMSE reduction vs. baseline: 48.0 gold (4.89%)</pre>
-
 |                                           | **CV RMSE** | **Test RMSE** | **Test MAE** | **Test R^2** |
 | ----------------------------------------: | ----------: | ------------: | -----------: | -----------: |
 |                                 **Model** |             |               |              |              |
 |            **Baseline Linear Regression** |     1003.96 |        981.78 |       746.04 |         0.54 |
 | **HistGradientBoostingRegressor (final)** |      958.60 |        933.74 |       709.51 |         0.59 |
 
-<iframe src="assets/TestRSME.html" width="100%" height="580" style="border: 0;" loading="lazy" title="TestRMSE"></iframe>
+<iframe src="assets/TestRSME.html" width="100%" height="620" loading="lazy" title="Baseline versus final model RMSE"></iframe>
 
 **Final Model.** Our final model is a **Histogram Gradient Boosting Regressor** with `learning_rate` of 0.05, `max_leaf_nodes` of 15, and `min_samples_leaf` of 50, using 300 boosting iterations. It achieved the lowest cross-validated RMSE in a grid search with three folds grouped by `gameid` and was subsequently refitted on the entire training dataset.
-
-| **Model**                           | **CV RMSE** | **Test RMSE** | **Test MAE** | **Test R²** |
-| ----------------------------------- | ----------: | ------------: | -----------: | ----------: |
-| Baseline linear regression          |     1,003.9 |         981.8 |        746.0 |        0.54 |
-| Histogram gradient boosting (final) |       958.5 |         933.7 |        709.5 |        0.59 |
 
 **Improvement Over the Baseline.** Test RMSE decreased by **48.0 gold (4.9%)**, while MAE decreased by approximately 36.5 gold. Test R² increased from 0.54 to 0.59. Additionally, RMSE decreased across all five player positions by approximately 35 to 68 gold, indicating that the improvement was not limited to a single role.
 
 **Which Features Helped?** We evaluated each additional feature group independently using Ridge regression and three-fold grouped cross-validation on the training dataset. The reference feature set includes the original baseline features and `xpdiffat10`.
-
-| **Features**               | **CV RMSE** | **Change** |
-| -------------------------- | ----------: | ---------: |
-| 10-minute stats + position |     1,003.9 |          — |
-| + teammates' gold lead     |       981.9 |      −22.0 |
-| + champion matchup         |       987.3 |      −16.6 |
-| + fight features           |     1,003.9 |       −0.1 |
-| All new features           |       964.2 |      −39.7 |
 
 - **Teammates' gold lead** produced the largest individual improvement. This supports the idea that a player's subsequent economic performance depends partly on the performance of their teammates.
 - **Champion matchup** also improved predictive performance, consistent with champions having different strengths at different stages of a match.
@@ -526,8 +394,6 @@ We selected R² because the variability of gold difference differs substantially
 
 R² accounts for the variability of the response variable within each group, allowing us to compare the proportion of variation explained by our model across positions.
 
-<pre>Final model: HistGradientBoostingRegressor (final)</pre>
-
 |              | **n_players** | **RMSE** | **MAE** | **R^2** | **std of actual golddiffat20** |
 | -----------: | ------------: | -------: | ------: | ------: | -----------------------------: |
 | **position** |               |          |         |         |                                |
@@ -537,7 +403,7 @@ R² accounts for the variability of the response variable within each group, all
 |      **ADC** |          4238 |  1121.67 |  870.89 |    0.59 |                        1760.95 |
 |  **Support** |          4238 |   546.02 |  419.37 |    0.65 |                         916.37 |
 
-<iframe src="assets/FinalModel.html" width="100%" height="530" style="border: 0;" loading="lazy" title="FinalModel"></iframe>
+<iframe src="assets/FinalModel.html" width="100%" height="580" loading="lazy" title="Final model R² by position"></iframe>
 
 ### Permutation Test
 
@@ -552,14 +418,7 @@ Because players within the same match are not independent, we perform permutatio
 
 The actual gold differences and model predictions remain unchanged throughout the permutation test. We use only predictions from our fitted final model and do not retrain the model during permutations.
 
-<pre>Number of matches: 2,119
-ADC R²: 0.5942
-Support R²: 0.6449
-Observed R² gap: 0.0507
-P-value: 0.0289
-Reject the null hypothesis.</pre>
-
-<iframe src="assets/FairnessPermuation.html" width="100%" height="580" style="border: 0;" loading="lazy" title="FairnessPermutation"></iframe>
+<iframe src="assets/FairnessPermuation.html" width="100%" height="620" loading="lazy" title="Fairness permutation test"></iframe>
 
 ### Interpreting the Fairness Results
 
