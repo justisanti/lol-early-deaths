@@ -29,27 +29,20 @@ By Justin Santiago and Lana Pham-Nguyen
 
 ### General Introduction
 
-League of Legends is a competitive multiplayer online battle arena (MOBA) game developed by Riot Games. Each match has two teams of five players trying to destroy the opposing team's Nexus. Every player takes one of five positions: **Top, Jungle, Mid, ADC (Attack Damage Carry), or Support**. All five contribute to winning but each role has different responsibilities and different ways of earning gold: Top and Mid players farm minions and trade in their lane, Junglers earn gold from neutral monsters and objectives while moving between lanes, ADCs farm heavily to buy damage items for the late game, and Supports focus on vision and protection so they have the fewest opportunities to earn gold by farming.
+League of Legends is a competitive multiplayer online battle arena (MOBA) game developed by Riot Games. Each match has two teams of five players trying to destroy the opposing team's Nexus. Every player takes one of five positions: **Top, Jungle, Mid, ADC (Attack Damage Carry), or Support**. All five contribute to winning but each role has different responsibilities and different ways of earning gold: Top and Mid players farm minions and trade in their lane, Junglers earn gold from neutral monsters and objectives while moving between lanes, ADCs farm heavily to buy damage items for the late game, and Supports focus on helping the ADC, vision and protection so they have the fewest opportunities to earn gold by farming. Gold allows players to purchase items that strengthen their champions, making an economic lead over their opponent a meaningful competitive advantage. One early setback is dying as a death interrupts farming, gives the opponent gold, and hands the other team map control. Because positions earn gold in such different ways, the economic cost of an early death may not be the same for every role.
 
-Gold allows players to purchase items that strengthen their champions, making an economic lead over their opponent a meaningful competitive advantage. One early setback is dying as a death interrupts farming, gives the opponent gold, and hands the other team map control. Because positions earn gold in such different ways, the economic cost of an early death may not be the same for every role.
-
-Why should anyone care about an early death? For players and coaches, understanding how early-game setbacks relate to later economic disadvantages can help inform gameplay strategies and decision-making. Although avoiding early deaths is common advice in League of Legends, the relationship between early deaths and gold disadvantage may vary across positions. For this project, we use professional match data from [Oracle's Elixir](https://oracleselixir.com/) (2022). We study individual players and the relationship between deaths in the first 10 minutes and gold difference relative to their opposing counterpart at 20 minutes.
+You're probably wondering why anyone should care about an early death. For players and coaches, understanding how early-game setbacks relate to later economic disadvantages can help inform gameplay strategies and decision-making. Although avoiding early deaths is common advice in League of Legends, the relationship between early deaths and gold disadvantage may vary across positions. For this project, we use professional match data from [Oracle's Elixir](https://oracleselixir.com/) (2022). We study individual players and the relationship between deaths in the first 10 minutes and gold difference relative to their opposing counterpart at 20 minutes.
 
 **Central research question:** How does the number of deaths a player experiences within the first 10 minutes of a League of Legends match relate to their gold difference at 20 minutes, and does this relationship differ across player positions?
 
 We investigate this with two complementary analyses:
-
 1. **Statistical investigation:** is there a negative linear association between `deathsat10` and `golddiffat20`, and does exploratory analysis suggest that the association differs across the five positions?
 2. **Predictive investigation:** can early-game performance (deaths, gold, CS, and XP differences at 10 minutes) and position predict `golddiffat20`, and does the model perform equally well across positions? We expect `golddiffat10` to carry most of the predictive information, with deaths and position adding some on top.
 
 ### Introduction of Columns
+The dataset contains gameplay metrics and match information from professional League of Legends esports matches played in 2022. The raw dataset contains **150,228 rows and 165 columns across 12,519 matches**. Each match is represented by 12 rows: one for each of the 10 players and one summary row for each of the two teams. 
 
-The dataset contains gameplay metrics and match information from professional League of Legends esports matches played in 2022. The raw dataset contains **150,228 rows and 165 columns across 12,519 matches**. Each match is represented by 12 rows: one for each of the 10 players and one summary row for each of the two teams.
-
-After removing team-level observations and observations missing the statistics required for our primary analysis, our cleaned analytical dataset contains **105,950 individual player observations across 10,595 matches**, with 21,190 observations for each of the five player positions.
-
-The following columns are particularly relevant to our analysis:
-
+The following columns are  relevant to our analysis:
 - `gameid`: A unique identifier for each individual match. It lets us tell matches apart and account for players who played in the same match.
 - `participantid`: Identifies a participant (a specific player or team row) within a match.
 - `side`: The team a player or team row belongs to, either Blue or Red.
@@ -61,21 +54,19 @@ The following columns are particularly relevant to our analysis:
 - `golddiffat20`: The player's gold minus the gold of their opposing counterpart at 20 minutes. This is our primary response variable.
 - `csdiffat20`, `xpdiffat20`: The same creep score and experience differences, measured at 20 minutes.
 
-And the following columns are used for book-keeping:
-
+And the following columns are used for book-keeping and future reference:
 - `gamelength`: The length of the match in seconds. We use it in the missingness analysis.
 - `towers`: The number of towers a team destroyed. We use it in the missingness analysis.
 - `datacompleteness`: Indicates the completeness of the recorded match data.
 - `league`: Identifies the league or tournament in which the match was played.
 
-Throughout our analysis, gold difference refers to a player's accumulated gold relative to their opposing counterpart, rather than their total gold. A negative value indicates an economic disadvantage, a positive value indicates an economic advantage, and zero indicates that both players have accumulated the same amount of gold.
+Important Context: Throughout our analysis, gold difference refers to a player's accumulated gold relative to their opposing counterpart, rather than their total gold. A negative value indicates an economic disadvantage, a positive value indicates an economic advantage, and zero indicates that both players have accumulated the same amount of gold.
 
 
 ## Data Cleaning and Exploratory Data Analysis
 
 We cleaned the raw dataset to retain only the observations and variables relevant to our research questions. Each cleaning step was informed by the structure of the dataset and the nature of our analysis:
-
-1. **Selected relevant columns:** We retained `gameid`, `participantid`, `side`, `deathsat10`, `position`, `csdiffat10`, `golddiffat10`, `xpdiffat10`, `csdiffat20`, `golddiffat20`, and `xpdiffat20`. The original dataset contains 165 columns, many of which are not relevant to our primary research question.
+1. **Selected relevant columns:** We kept `gameid`, `participantid`, `side`, `deathsat10`, `position`, `csdiffat10`, `golddiffat10`, `xpdiffat10`, `csdiffat20`, `golddiffat20`, and `xpdiffat20`. The original dataset contains 165 columns, many of which are not relevant to our primary research question.
 2. **Standardized position labels:** We mapped the original position labels (`top`, `jng`, `mid`, `bot`, and `sup`) to five standardized positions: Top, Jungle, Mid, ADC, and Support. This improves readability and consistency throughout our visualizations and statistical analyses.
 3. **Removed team-level observations:** Oracle's Elixir records two additional summary rows per match, one for each team, alongside the ten individual player rows. Since our unit of analysis is an individual player relative to their opposing counterpart, we excluded these team-level observations.
 4. **Converted gameplay statistics to numerical data types:** We converted quantitative gameplay statistics to numeric values to ensure compatibility with statistical calculations, visualizations, and predictive models. Any invalid numerical entries were converted to missing values.
@@ -85,15 +76,14 @@ The resulting cleaned dataset contains **105,950 individual player observations 
 
 **Limitations:** Matches without recorded timeline statistics are excluded, the majority of which come from the LPL, LDL, DCup, and ASCI leagues. Additionally, 36 short matches with durations of at most 1,138 seconds are excluded because they lack recorded 20-minute gold differences. Consequently, our findings may not generalize to underrepresented leagues or unusually short matches. Our initial exploratory and hypothesis-testing analyses also do not explicitly account for opponent deaths, which may influence gold difference. However, opponent performance is incorporated into our later predictive modeling.
 
-This cleaned DataFrame serves as the foundation for our exploratory analysis, hypothesis tests, and predictive models. Later sections may use modified copies to incorporate additional features relevant to their objectives.
-
-|       |            **gameid** | **participantid** | **side** | **deathsat10** | **...** | **xpdiffat10** | **csdiffat20** | **golddiffat20** | **xpdiffat20** |
-| ----: | --------------------: | ----------------: | -------: | -------------: | ------: | -------------: | -------------: | ---------------: | -------------: |
-| **0** | ESPORTSTMNT01_2690210 |                 1 |     Blue |            0.0 |     ... |          -44.0 |            1.0 |            168.0 |         -347.0 |
-| **1** | ESPORTSTMNT01_2690210 |                 2 |     Blue |            0.0 |     ... |          432.0 |          -26.0 |            146.0 |        -1082.0 |
-| **2** | ESPORTSTMNT01_2690210 |                 3 |     Blue |            0.0 |     ... |           71.0 |            3.0 |           -462.0 |         -270.0 |
-| **3** | ESPORTSTMNT01_2690210 |                 4 |     Blue |            0.0 |     ... |          265.0 |          -70.0 |          -1210.0 |        -2345.0 |
-| **4** | ESPORTSTMNT01_2690210 |                 5 |     Blue |            0.0 |     ... |         -587.0 |            8.0 |            414.0 |         -903.0 |
+This cleaned DataFrame serves as the foundation for our exploratory analysis, hypothesis tests, and predictive models. Later sections may use modified copies to incorporate additional features relevant to their objectives. Below are the first 5 rows to give you a sense of what the data looks like. 
+| | **gameid** | **participantid** | **side** | **deathsat10** | **position** | **csdiffat10** | **golddiffat10** | **xpdiffat10** | **csdiffat20** | **golddiffat20** | **xpdiffat20** |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **0** | ESPORTSTMNT01_2690210 | 1 | Blue | 0.0 | Top | 8.0 | 52.0 | -44.0 | 1.0 | 168.0 | -347.0 |
+| **1** | ESPORTSTMNT01_2690210 | 2 | Blue | 0.0 | Jungle | -5.0 | 485.0 | 432.0 | -26.0 | 146.0 | -1082.0 |
+| **2** | ESPORTSTMNT01_2690210 | 3 | Blue | 0.0 | Mid | 0.0 | 162.0 | 71.0 | 3.0 | -462.0 | -270.0 |
+| **3** | ESPORTSTMNT01_2690210 | 4 | Blue | 0.0 | ADC | -12.0 | 296.0 | 265.0 | -70.0 | -1210.0 | -2345.0 |
+| **4** | ESPORTSTMNT01_2690210 | 5 | Blue | 0.0 | Support | 1.0 | 528.0 | -587.0 | 8.0 | 414.0 | -903.0 |
 
 
 ### Univariate Data: Distribution of Early Deaths
@@ -106,17 +96,13 @@ Here we see that the distribution of early deaths is strongly right-skewed, with
 
 <iframe src="assets/Distribution_of_GoldDiff.html" width="100%" height="560" loading="lazy" title="Distribution of gold difference"></iframe>
 
-Here we see the distribution of gold differences at 20 minutes is symmetric and centered at zero, with both a mean and median of zero. This symmetry follows from how gold difference is calculated: one player's gold advantage is exactly their opposing counterpart's gold disadvantage. Despite being centered at zero, the distribution exhibits substantial variability, with a standard deviation of approximately 1,463 gold. The middle 98% of observations fall between approximately −3,729 and 3,729 gold, while about 5% have an absolute gold difference exceeding 3,000. The most extreme gold difference is 9,835.
-
-This variability motivates our investigation into whether early deaths help explain differences in players' economic standing at 20 minutes.
+Here we see the distribution of gold differences at 20 minutes is symmetric and centered at zero, with both a mean and median of zero. This symmetry follows from how gold difference is calculated: one player's gold advantage is exactly their opposing counterpart's gold disadvantage. Despite being centered at zero, the distribution exhibits substantial variability, with a standard deviation of approximately 1,463 gold. The middle 98% of observations fall between approximately −3,729 and 3,729 gold, while about 5% have an absolute gold difference exceeding 3,000. The most extreme gold difference is 9,835. This variability motivates our investigation into whether early deaths help explain differences in players' economic standing at 20 minutes.
 
 ### Bivariate Analysis: Gold Difference by Position and Early Deaths
 
 <iframe src="assets/GoldDiff_by_POS%26DEATH.html" width="100%" height="690" loading="lazy" title="Gold difference by position and early deaths"></iframe>
 
-**The horizontal dashed line at zero represents equal gold between a player and their opposing counterpart.** We constructed a grouped box plot to examine the relationship between early deaths and gold difference at 20 minutes across all five player positions. Observations were grouped into zero, one, and two or more early deaths due to the low frequency of higher death counts. Across all five positions, the median gold difference decreases as the number of early deaths increases. Among players with two or more early deaths, the median gold difference ranges from approximately −470 gold for Support to −1,346 gold for ADC. Support also exhibits a narrower interquartile range, indicating less variability in gold differences compared to other positions.
-
-These patterns suggest that early deaths are negatively associated with subsequent gold differences and that the strength of this relationship may vary by position. This motivates our hypothesis test, where we formally investigate the overall association.
+**The horizontal dashed line at zero represents equal gold between a player and their opposing counterpart.** We constructed a grouped box plot to examine the relationship between early deaths and gold difference at 20 minutes across all five player positions. Observations were grouped into zero, one, and two or more early deaths due to the low frequency of higher death counts. Across all five positions, the median gold difference decreases as the number of early deaths increases. Among players with two or more early deaths, the median gold difference ranges from approximately −470 gold for Support to −1,346 gold for ADC. Support also exhibits a narrower interquartile range, indicating less variability in gold differences compared to other positions. These patterns suggest that early deaths are negatively associated with subsequent gold differences and that the strength of this relationship may vary by position. This motivates our hypothesis test, where we formally investigate the overall association.
 
 ### Interesting Aggregates
 
@@ -151,16 +137,13 @@ We want to know whether any missing values could depend on the (unobserved) valu
 |   **xpdiffat10** |         18880 |           15.08 |
 
 **Our assessment: we see no evidence that the six columns above are NMAR.** Their missingness is well explained by things we can observe. (We did not assess the other columns in the raw data.)
-
 - **10-minute statistics:** 18,880 player rows (15.08%) are missing `deathsat10`, and exactly the same rows are missing all of `golddiffat10`, `csdiffat10` and `xpdiffat10`.
 - **Data completeness:** all 1,888 matches missing `deathsat10` are labeled `partial`, and none of the 10,631 `complete` matches is missing it.
 - **League:** every match in the **LPL (786), LDL (939), DCup (75) and ASCI (74)** is missing it. These account for 1,874 of the 1,888 matches, and most of the rest come from WLDs (9% missing). This points to how certain leagues' data was collected, not to how many deaths occurred.
 - **`golddiffat20`:** 360 additional player rows (36 matches) have 10-minute data but no 20-minute value. All 36 lasted at most 1,138 seconds, while every match with a 20-minute value lasted at least 1,141 seconds. Game length therefore explains this missingness.
 - **`position`:** it has no missing values among player rows.
 
-The observed missingness patterns are consistent with Missing At Random (MAR), as missingness is strongly associated with observed variables such as league, data completeness, and match duration. The simultaneous absence of multiple timeline statistics suggests that missingness may arise from differences in data collection practices rather than the unobserved gameplay statistics themselves.
-
-However, we cannot conclusively rule out Not Missing At Random (NMAR) using the observed data alone. Additional documentation from Oracle's Elixir regarding its data collection procedures and the availability of timeline statistics across leagues would help us better understand the underlying missingness mechanism.
+The observed missingness patterns are consistent with Missing At Random (MAR), as missingness is strongly associated with observed variables such as league, data completeness, and match duration. The simultaneous absence of multiple timeline statistics suggests that missingness may arise from differences in data collection practices rather than the unobserved gameplay statistics themselves. However, we cannot conclusively rule out Not Missing At Random (NMAR) using the observed data alone. Additional documentation from Oracle's Elixir regarding its data collection procedures and the availability of timeline statistics across leagues would help us better understand the underlying missingness mechanism.
 
 ### 2. Missingness Dependency
 
@@ -170,7 +153,7 @@ Missingness occurs at the **match level**: in every match either all rows have r
 - created `deathsat10_missing` (True = missing);
 - kept `gamelength` and `towers` as the variables to test the missingness against, and **kept** matches with missing `deathsat10`, since they are the focus.
 
-Missingness occurs at the match level, meaning that either all rows within a match have recorded `deathsat10` values or all rows are missing them. To avoid counting the same match multiple times and artificially inflating our sample size, we retained only the Blue team summary row for each match. Since both teams share the same match duration and missingness status, selecting the Blue team provides a consistent way to obtain one observation per match. Unlike match duration, towers destroyed is a team-specific statistic. Therefore, our second permutation test specifically examines whether missingness is associated with the number of towers destroyed by the Blue team.This approach reduces the dataset from 150,228 rows to 12,519 match-level observations while preserving matches with both recorded and missing values.
+Since missingness occurs at the match level, meaning that either all rows within a match have recorded `deathsat10` values or all rows are missing them. To avoid counting the same match multiple times and  inflating our sample size, we retained only the Blue team summary row for each match. Since both teams share the same match duration and missingness status, selecting the Blue team provides a consistent way to obtain one observation per match. Unlike match duration, towers destroyed is a team-specific statistic. Therefore, our second permutation test specifically examines whether missingness is associated with the number of towers destroyed by the Blue team.This approach reduces the dataset from 150,228 rows to 12,519 match-level observations while preserving matches with both recorded and missing values.
 
 #### Missingness of `deathsat10` and match duration
 
@@ -185,9 +168,7 @@ Dependency on Game Length
 
 <iframe src="assets/PermutationTest_MatchDuration.html" width="100%" height="600" loading="lazy" title="Match duration permutation test"></iframe>
 
-Matches with recorded early-game statistics were on average **46.19 seconds longer** than matches missing them. None of the 10,000 permutations produced a difference that large (two-sided p ≈ 0.0001), so we **reject H₀**: the missingness of `deathsat10` depends on match duration.
-
-The difference is small (under a minute in games of roughly 30 minutes). Since missingness is concentrated in a few leagues, it may reflect differences between leagues rather than any direct effect of game length; this test cannot separate the two. (In the histogram, the red dashed lines at ±46 seconds lie beyond the entire permutation distribution.)
+Matches with recorded early-game statistics were on average **46.19 seconds longer** than matches missing them. None of the 10,000 permutations produced a difference that large (two-sided p ≈ 0.0001), so we **reject H₀**: the missingness of `deathsat10` depends on match duration. The difference is small (under a minute in games of roughly 30 minutes). Since missingness is concentrated in a few leagues, it may reflect differences between leagues rather than any direct effect of game length; this test cannot separate the two. (In the histogram, the red dashed lines at ±46 seconds lie beyond the entire permutation distribution.)
 
 #### Missingness of `deathsat10` and towers destroyed
 
@@ -196,9 +177,7 @@ The difference is small (under a minute in games of roughly 30 minutes). Since m
 
 <iframe src="assets/PermTest_TowersDestroyed.html" width="100%" height="600" loading="lazy" title="Towers destroyed permutation test"></iframe>
 
-The observed difference in the mean number of towers destroyed by the Blue team between matches with recorded and missing `deathsat10` values is approximately −0.0021 towers. With a two-sided p-value of 0.9816, which exceeds our significance level of 0.05, we fail to reject the null hypothesis.
-
-The observed difference lies near the center of the empirical permutation distribution. Therefore, we find no statistically significant evidence of an association between the missingness of `deathsat10` and the mean number of towers destroyed by the Blue team. However, this does not establish that the two variables are completely independent.
+The observed difference in the mean number of towers destroyed by the Blue team between matches with recorded and missing `deathsat10` values is approximately −0.0021 towers. With a two-sided p-value of 0.9816, which exceeds our significance level of 0.05, we fail to reject the null hypothesis. The observed difference lies near the center of the empirical permutation distribution. Therefore, we find no statistically significant evidence of an association between the missingness of `deathsat10` and the mean number of towers destroyed by the Blue team. However, this does not establish that the two variables are completely independent.
 
 ## Hypothesis Testing
 
@@ -260,11 +239,7 @@ Our baseline model uses four features: three quantitative, zero ordinal, and one
 
 ### Training and Testing Strategy
 
-We use an 80/20 train-test split grouped by `gameid`, resulting in 84,760 training observations and 21,190 testing observations.
-
-Because players within the same match are not independent, randomly splitting individual players could place related observations in both the training and testing sets. Grouping by match prevents this overlap and allows us to evaluate the model's ability to generalize to entirely unseen matches.
-
-We also use three-fold grouped cross-validation on the training set to estimate generalization performance and establish a consistent evaluation framework for our final model.
+We use an 80/20 train-test split grouped by `gameid`, resulting in 84,760 training observations and 21,190 testing observations. Because players within the same match are not independent, randomly splitting individual players could place related observations in both the training and testing sets. Grouping by match prevents this overlap and allows us to evaluate the model's ability to generalize to entirely unseen matches. We also use three-fold grouped cross-validation on the training set to estimate generalization performance and establish a consistent evaluation framework for our final model.
 
 |       |                **feature** | **coefficient** |
 | ----: | -------------------------: | --------------: |
@@ -290,7 +265,6 @@ The scatter plot compares predicted and actual gold differences for a random sam
 - **Player Position:** Position-specific intercept differences are relatively small. However, our baseline model assumes that quantitative features have the same slopes across all positions, limiting its ability to capture role-specific relationships.
 
 ### Is Our Baseline Model Good?
-
 Our baseline model provides a reasonable starting point because it substantially outperforms the predict-the-mean model and demonstrates consistent performance across training, validation, and testing data. However, an average absolute prediction error of approximately 746 gold remains substantial. The model also assumes linear relationships and excludes potentially informative features such as experience differences, champion matchups, and teammate performance. These limitations motivate the development of a more comprehensive final model in Step 7.
 
 ## Final Model
@@ -313,7 +287,6 @@ All additional features are available by the 10-minute mark, preserving our orig
 #### Hyperparameters We Plan to Tune, and Why
 
 We compare three modeling algorithms using GridSearchCV:
-
 - **Ridge Regression**
   - `alpha`: Controls the strength of regularization, reducing the influence of potentially noisy features and limiting overfitting.
 - **Random Forest Regressor**
@@ -437,3 +410,31 @@ The actual gold differences and model predictions remain unchanged throughout th
 - **Fairness:** The final model achieves a lower R² for ADC players (0.5942) than for Support players (0.6449). Our match-level permutation test yielded a p-value of **0.0289**, providing statistically significant evidence of a performance disparity under our permutation assumptions.
 
 Overall, our findings demonstrate that early deaths are negatively associated with subsequent gold differences, but individual performance alone does not fully explain a player's economic outcome. Incorporating teammate performance, champion matchups, and additional early-game statistics improves predictive performance, although differences in model performance across positions remain.
+
+<hr>
+
+<h3 style="text-align: center;">Our Favorite Champions</h3>
+
+<div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin: 25px 0;">
+
+  <div style="flex: 1; min-width: 220px; text-align: center;">
+    <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Aatrox_0.jpg"
+         alt="Aatrox"
+         style="width: 100%; border-radius: 8px; border: 2px solid #C89B3C;">
+    <h3>Aatrox</h3>
+    <p><em>Justin's Favorite!</em></p>
+  </div>
+
+  <div style="flex: 1; min-width: 220px; text-align: center;">
+    <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Neeko_0.jpg"
+         alt="Neeko"
+         style="width: 100%; border-radius: 8px; border: 2px solid #C89B3C;">
+    <h3>Neeko</h3>
+    <p><em>Lana's Favorite</em></p>
+  </div>
+
+</div>
+
+<p style="text-align: center; font-size: 12px; color: #888;">
+  Champion artwork © Riot Games.
+</p>
