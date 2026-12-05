@@ -76,7 +76,8 @@ The resulting cleaned dataset contains **105,950 individual player observations 
 
 **Limitations:** Matches without recorded timeline statistics are excluded, the majority of which come from the LPL, LDL, DCup, and ASCI leagues. Additionally, 36 short matches with durations of at most 1,138 seconds are excluded because they lack recorded 20-minute gold differences. Consequently, our findings may not generalize to underrepresented leagues or unusually short matches. Our initial exploratory and hypothesis-testing analyses also do not explicitly account for opponent deaths, which may influence gold difference. However, opponent performance is incorporated into our later predictive modeling.
 
-This cleaned DataFrame serves as the foundation for our exploratory analysis, hypothesis tests, and predictive models. Later sections may use modified copies to incorporate additional features relevant to their objectives. Below are the first 5 rows to give you a sense of what the data looks like. 
+This cleaned DataFrame serves as the foundation for our exploratory analysis, hypothesis tests, and predictive models. Later sections may use modified copies to incorporate additional features relevant to their objectives. Below are the first 5 rows to give you a sense of what the data looks like.
+
 | | **gameid** | **participantid** | **side** | **deathsat10** | **position** | **csdiffat10** | **golddiffat10** | **xpdiffat10** | **csdiffat20** | **golddiffat20** | **xpdiffat20** |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **0** | ESPORTSTMNT01_2690210 | 1 | Blue | 0.0 | Top | 8.0 | 52.0 | -44.0 | 1.0 | 168.0 | -347.0 |
