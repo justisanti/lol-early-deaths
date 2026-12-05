@@ -73,7 +73,7 @@ We cleaned the raw dataset to retain only the observations and variables relevan
 2. **Standardized position labels:** We mapped the original position labels (`top`, `jng`, `mid`, `bot`, and `sup`) to five standardized positions: Top, Jungle, Mid, ADC, and Support. This improves readability and consistency throughout our visualizations and statistical analyses.
 3. **Removed team-level observations:** Oracle's Elixir records two additional summary rows per match, one for each team, alongside the ten individual player rows. Since our unit of analysis is an individual player relative to their opposing counterpart, we excluded these team-level observations.
 4. **Converted gameplay statistics to numerical data types:** We converted quantitative gameplay statistics to numeric values to ensure compatibility with statistical calculations, visualizations, and predictive models. Any invalid numerical entries were converted to missing values.
-5. **Removed observations missing essential statistics:** We dropped rows missing `deathsat10` or `golddiffat20`, as both variables are essential to our primary research question. Missing timeline statistics appear to be associated with data collection practices and shorter match durations, which we investigate further in Step 3. Missingness occurs at the match level for these variables, allowing us to remove incomplete matches while preserving opposing player pairs.
+5. **Removed observations missing essential statistics:** We dropped rows missing `deathsat10` or `golddiffat20`, as both variables are essential to our primary research question. Missing timeline statistics appear to be associated with data collection practices and shorter match durations, which we investigate further below. Missingness occurs at the match level for these variables, allowing us to remove incomplete matches while preserving opposing player pairs.
 
 The resulting cleaned dataset contains **105,950 individual player observations across 10,595 matches**, with ten players per match and 21,190 observations per position.
 
@@ -138,7 +138,7 @@ This variability motivates our investigation into whether early deaths help expl
 
 **The horizontal dashed line at zero represents equal gold between a player and their opposing counterpart.** We constructed a grouped box plot to examine the relationship between early deaths and gold difference at 20 minutes across all five player positions. Observations were grouped into zero, one, and two or more early deaths due to the low frequency of higher death counts. Across all five positions, the median gold difference decreases as the number of early deaths increases. Among players with two or more early deaths, the median gold difference ranges from approximately −470 gold for Support to −1,346 gold for ADC. Support also exhibits a narrower interquartile range, indicating less variability in gold differences compared to other positions.
 
-These patterns suggest that early deaths are negatively associated with subsequent gold differences and that the strength of this relationship may vary by position. This motivates our hypothesis tests in Step 4, where we formally investigate both relationships.
+These patterns suggest that early deaths are negatively associated with subsequent gold differences and that the strength of this relationship may vary by position. This motivates our hypothesis tests below, where we formally investigate both relationships.
 
 ### Interesting Aggregates
 
@@ -357,7 +357,7 @@ Our baseline is a **multiple linear regression** predicting `golddiffat20` from 
 | `csdiffat10`   | Quantitative | passthrough        |
 | `position`     | Nominal      | `OneHotEncoder`    |
 
-Our baseline model uses four features: three quantitative, zero ordinal, and one nominal. The quantitative features are passed through without transformation, while `position` is transformed using OneHotEncoder because player positions do not have an inherent numerical ordering. We use Top as the reference category, resulting in four binary indicator columns for the remaining positions. All preprocessing and model training are implemented within a single sklearn Pipeline. We selected multiple linear regression as our baseline because it is interpretable and provides a simple reference point for evaluating more complex models in Step 7.
+Our baseline model uses four features: three quantitative, zero ordinal, and one nominal. The quantitative features are passed through without transformation, while `position` is transformed using OneHotEncoder because player positions do not have an inherent numerical ordering. We use Top as the reference category, resulting in four binary indicator columns for the remaining positions. All preprocessing and model training are implemented within a single sklearn Pipeline. We selected multiple linear regression as our baseline because it is interpretable and provides a simple reference point for evaluating more complex models below.
 
 ### Training and Testing Strategy
 
@@ -405,7 +405,7 @@ The scatter plot compares predicted and actual gold differences for a random sam
 
 ### Is Our Baseline Model Good?
 
-Our baseline model provides a reasonable starting point because it substantially outperforms the predict-the-mean model and demonstrates consistent performance across training, validation, and testing data. However, an average absolute prediction error of approximately 746 gold remains substantial. The model also assumes linear relationships and excludes potentially informative features such as experience differences, champion matchups, and teammate performance. These limitations motivate the development of a more comprehensive final model in Step 7.
+Our baseline model provides a reasonable starting point because it substantially outperforms the predict-the-mean model and demonstrates consistent performance across training, validation, and testing data. However, an average absolute prediction error of approximately 746 gold remains substantial. The model also assumes linear relationships and excludes potentially informative features such as experience differences, champion matchups, and teammate performance. These limitations motivate the development of a more comprehensive final model below.
 
 ## Final Model
 
